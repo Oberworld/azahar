@@ -841,6 +841,13 @@ Result Module::GetConfigBlock(u32 block_id, u32 size, AccessFlag accesss_flag, v
         CASCADE_RESULT(pointer, GetConfigBlockPointer(block_id, size, accesss_flag));
         std::memcpy(output, pointer, size);
 
+#ifdef HAVE_LIBRETRO
+        if (block_id == LanguageBlockID &&
+            (static_cast<u16>(accesss_flag) & static_cast<u16>(AccessFlag::UserRead)) != 0) {
+            *static_cast<u8*>(output) = static_cast<u8>(GetSystemLanguage());
+        }
+#endif
+
         return ResultSuccess;
     }
 }
