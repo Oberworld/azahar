@@ -1235,6 +1235,14 @@ void Module::SetSystemLanguage(SystemLanguage language) {
 SystemLanguage Module::GetSystemLanguage() {
     if (Settings::values.region_value.GetValue() == Settings::REGION_VALUE_AUTO_SELECT) {
         UpdatePreferredRegionCode();
+#ifdef HAVE_LIBRETRO
+    } else if (system.IsPoweredOn()) {
+        // Apply the language selected in the Libretro core options when the region is manual.
+        const auto selected_language = LibRetro::settings.language_value;
+        if (GetRawSystemLanguage() != selected_language) {
+            SetSystemLanguage(selected_language);
+        }
+#endif
     }
     return GetRawSystemLanguage();
 }
